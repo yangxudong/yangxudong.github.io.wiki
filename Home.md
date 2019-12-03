@@ -13,9 +13,9 @@ with tf.variable_scope(tf.get_variable_scope(), reuse=True):
 ```
 DataLossError (see above for traceback): corrupted record at 0
 ```
-排查原因是因为在写写tfrecord时用错了API，应该用`writer = tf.python_io.TFRecordWriter(output_file)`，而我用成了`writer = tf.gfile.GFile(output_file, 'w'`。tfrecord文件的每条记录都有一些crc校验信息，而用gfile写入时不会写入这些校验信息，导致读取失败。
+排查原因是因为在写写tfrecord时用错了API，应该用`writer = tf.python_io.TFRecordWriter(output_file)`，而我用成了`writer = tf.gfile.GFile(output_file, 'w')`。tfrecord文件的每条记录都有一些crc校验信息，而用gfile写入时不会写入这些校验信息，导致读取失败。
 ```
-writer = tf.python_io.TFRecordWriter(output_file)
+    writer = tf.python_io.TFRecordWriter(output_file)
     count = 0
     for record in result:
         item_id = record["item_id"]
