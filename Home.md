@@ -1,4 +1,6 @@
-Welcome to the yangxudong.github.io wiki!
+Welcome to the 杨旭东 wiki!
+
+[自然语言处理](nlp)
 
 # Tensorflow
 ## 孪生网络
@@ -41,4 +43,3 @@ DataLossError (see above for traceback): corrupted record at 0
 ```
 
 
-[测试新页面](y_page)
