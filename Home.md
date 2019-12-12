@@ -2,6 +2,11 @@ Welcome to the 杨旭东 wiki!
 
 [自然语言处理](自然语言处理)
 
+## 距离
+convert the cosine similarity into an angular distance
+
+![f1]
+
 # Tensorflow
 ## 孪生网络
 ```
@@ -41,5 +46,7 @@ DataLossError (see above for traceback): corrupted record at 0
         tf_example = tf.train.Example(features=tf.train.Features(feature=features))
         writer.write(tf_example.SerializeToString())
 ```
+
+[f1]: http://chart.apis.google.com/chart?cht=tx&chl=sim(u,v)=\left(1-arccos\left(\frac{u{\cdot}v}{{||u||}{||v||}}\right)/\pi\right)
 
 
