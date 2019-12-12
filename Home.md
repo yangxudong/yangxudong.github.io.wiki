@@ -1,6 +1,6 @@
 Welcome to the 杨旭东 wiki!
 
-[自然语言处理](nlp)
+[自然语言处理](自然语言处理)
 
 # Tensorflow
 ## 孪生网络
