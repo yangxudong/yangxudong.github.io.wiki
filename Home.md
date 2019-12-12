@@ -2,10 +2,14 @@ Welcome to the 杨旭东 wiki!
 
 [自然语言处理](自然语言处理)
 
+# 机器学习
 ## 距离
 convert the cosine similarity into an angular distance
 
 ![f1]
+
+## 脏数据清洗
+[An Empirical Study of Example Forgetting during Deep Neural Network Learning](https://arxiv.org/abs/1812.05159) - [github](https://github.com/mtoneva/example_forgetting)
 
 # Tensorflow
 ## 孪生网络
