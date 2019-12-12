@@ -10,6 +10,8 @@ convert the cosine similarity into an angular distance
 
 ## 脏数据清洗
 [An Empirical Study of Example Forgetting during Deep Neural Network Learning](https://arxiv.org/abs/1812.05159) - [github](https://github.com/mtoneva/example_forgetting)
+[Confidence Learning](https://l7.curtisnorthcutt.com/confident-learning)
+
 
 # Tensorflow
 ## 孪生网络
