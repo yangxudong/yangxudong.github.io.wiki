@@ -53,6 +53,27 @@ DataLossError (see above for traceback): corrupted record at 0
         writer.write(tf_example.SerializeToString())
 ```
 
+### 常见问题
+
+1. `Failed to get convolution algorithm. This is probably because cuDNN failed to initialize`
+在代码里加一个这句 `config.gpu_options.allow_growth=True`
+```
+    session_config = tf.ConfigProto(
+        allow_soft_placement=True,
+        log_device_placement=FLAGS.log_device_placement,
+        gpu_options=tf.GPUOptions(allow_growth=False, force_gpu_compatible=True)
+    )
+    config = tf.estimator.RunConfig(
+        tf_random_seed=FLAGS.tf_random_seed,
+        session_config=session_config,
+        save_checkpoints_steps=FLAGS.save_checkpoints_steps,
+        keep_checkpoint_max=FLAGS.keep_checkpoint_max,
+        log_step_count_steps=FLAGS.log_step_count_steps,
+        save_summary_steps=FLAGS.log_step_count_steps,
+        # train_distribute=distribution
+    )
+```
+
 [f1]: http://chart.apis.google.com/chart?cht=tx&chl=sim(u,v)=\left(1-arccos\left(\frac{u{\cdot}v}{{||u||}{||v||}}\right)/\pi\right)
 
 
