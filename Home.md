@@ -56,12 +56,12 @@ DataLossError (see above for traceback): corrupted record at 0
 ### 常见问题
 
 1. `Failed to get convolution algorithm. This is probably because cuDNN failed to initialize`
-在代码里加一个这句 `config.gpu_options.allow_growth=True`
+在代码里加一个这句 `config.gpu_options.allow_growth=True` and `config.gpu_options.force_gpu_compatible=False`
 ```
     session_config = tf.ConfigProto(
         allow_soft_placement=True,
         log_device_placement=FLAGS.log_device_placement,
-        gpu_options=tf.GPUOptions(allow_growth=False, force_gpu_compatible=True)
+        gpu_options=tf.GPUOptions(allow_growth=True, force_gpu_compatible=False)
     )
     config = tf.estimator.RunConfig(
         tf_random_seed=FLAGS.tf_random_seed,
@@ -73,6 +73,14 @@ DataLossError (see above for traceback): corrupted record at 0
         # train_distribute=distribution
     )
 ```
+
+2. Losses collection is not thread local so it can't be used inside model_fn call when using DistrubuteStrategy
+
+When calling tf.losses.add_loss inside model_fn in Estimator API, it is added to the tf.GraphKeys.LOSSES collection. tf.losses.get_total_loss is aggregating all the losses from the tf.GraphKeys.LOSSES collection.
+
+Unfortunately, when using tf.contrib.distribute.MirroredStrategy as a distribute strategy, collection is updated from all concurrent model_fn calls. This leads to tower losses being aggregated to total loss in other towers as well.
+
+详见[github issue](https://github.com/tensorflow/tensorflow/issues/23056)
 
 [f1]: http://chart.apis.google.com/chart?cht=tx&chl=sim(u,v)=\left(1-arccos\left(\frac{u{\cdot}v}{{||u||}{||v||}}\right)/\pi\right)
 
