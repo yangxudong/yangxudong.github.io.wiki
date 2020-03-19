@@ -14,6 +14,24 @@ convert the cosine similarity into an angular distance
 
 
 # Tensorflow
+## freeze网络的一部分权重
+- 定义变量时加`trainable=False`
+- 不要直接用`optimizer.minimize()`, 把步骤拆开，如下：
+```
+  # tvars = tf.trainable_variables()  # 把这句替换为下面几行，控制哪些变量需要更新
+  tvars = []
+  for collection in ["adapters", "layer_norm", "head"]:
+    tvars += tf.get_collection(collection)
+
+  grads = tf.gradients(loss, tvars)
+
+  # This is how the model was pre-trained.
+  (grads, _) = tf.clip_by_global_norm(grads, clip_norm=1.0)
+
+  train_op = optimizer.apply_gradients(  # 只更新tvars列表里的参数
+      zip(grads, tvars), global_step=global_step)
+```
+
 ## 孪生网络
 ```
 output1 = siamese_nn(address1, num_features)
