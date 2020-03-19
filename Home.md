@@ -31,7 +31,23 @@ convert the cosine similarity into an angular distance
   train_op = optimizer.apply_gradients(  # 只更新tvars列表里的参数
       zip(grads, tvars), global_step=global_step)
 ```
-
+需要在创建变量时，添加到指定的collection中，如下：
+```
+    w1 = tf.get_variable(
+        "weights1", [in_size, hidden_size],
+        initializer=tf.truncated_normal_initializer(stddev=init_scale),
+        collections=["adapters", tf.GraphKeys.GLOBAL_VARIABLES])
+    b1 = tf.get_variable(
+        "biases1", [1, hidden_size],
+        initializer=tf.zeros_initializer(),
+        collections=["adapters", tf.GraphKeys.GLOBAL_VARIABLES])
+```
+也可以用`tvars = tf.trainable_variables()`得到所有的变量，然后遍历，根据名字找出目标变量
+```
+  for var in tvars:
+    if var.name in target_variable_names:
+      # do something here
+```
 ## 孪生网络
 ```
 output1 = siamese_nn(address1, num_features)
