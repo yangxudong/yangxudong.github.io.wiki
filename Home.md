@@ -87,6 +87,27 @@ DataLossError (see above for traceback): corrupted record at 0
         writer.write(tf_example.SerializeToString())
 ```
 
+参数优化时分两个学习率(比如在BERT后面接了一个BILSTM)，实现起来就是这样:
+```
+with tf.variable_scope('opt'):
+    params_of_bert = []
+    params_of_other = []
+    for var in tf.trainable_variables():
+        vname = var.name
+        if vname.startswith("bert"):
+            params_of_bert.append(var)
+        else:
+            params_of_other.append(var)
+    opt1 = tf.train.AdamOptimizer(1e-4)
+    opt2 = tf.train.AdamOptimizer(1e-3)
+    gradients_bert = tf.gradients(loss, params_of_bert)
+    gradients_other = tf.gradients(loss, params_of_other)
+    gradients_bert_clipped, norm_bert = tf.clip_by_global_norm(gradients_bert, 5.0)
+    gradients_other_clipped, norm_other = tf.clip_by_global_norm(gradients_other, 5.0)
+    train_op_bert = opt1.apply_gradients(zip(gradients_bert_clipped, params_of_bert))
+    train_op_other = opt2.apply_gradients(zip(gradients_other_clipped, params_of_other))
+```
+
 ### 常见问题
 
 1. `Failed to get convolution algorithm. This is probably because cuDNN failed to initialize`
