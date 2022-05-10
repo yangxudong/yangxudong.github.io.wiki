@@ -55,6 +55,36 @@ output1 = siamese_nn(address1, num_features)
 with tf.variable_scope(tf.get_variable_scope(), reuse=True):
     output2 = siamese_nn(address2, num_features)
 ```
+## 统计模型的参数数量和flops
+```
+import os
+import tensorflow as tf
+from functools import reduce
+from operator import mul
+
+tf.app.flags.DEFINE_string("model_dir", "", "saved model path")
+FLAGS = tf.app.flags.FLAGS
+
+
+def get_num_params():
+    num_params = 0
+    for variable in tf.trainable_variables():
+        shape = variable.get_shape()
+        num_params += reduce(mul, [dim.value for dim in shape], 1)
+    return num_params
+
+
+def count_flops(graph):
+  flops = tf.profiler.profile(graph, options=tf.profiler.ProfileOptionBuilder.float_operation())
+  print('FLOPs: {}'.format(flops.total_float_ops))
+
+
+with tf.Session() as sess:
+  meta_graph_def = tf.saved_model.loader.load(sess, ['serve'], FLAGS.model_dir)
+  print("Param Num:", get_num_params())
+  count_flops(sess.graph)
+```
+
 ## 写tfrecord文件
 遇到一个读tfrecord文件出错的问题：
 ```
