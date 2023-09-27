@@ -17,7 +17,7 @@ convert the cosine similarity into an angular distance
 ## freeze网络的一部分权重
 - 定义变量时加`trainable=False`
 - 不要直接用`optimizer.minimize()`, 把步骤拆开，如下：
-```
+```python
   # tvars = tf.trainable_variables()  # 把这句替换为下面几行，控制哪些变量需要更新
   tvars = []
   for collection in ["adapters", "layer_norm", "head"]:
@@ -32,7 +32,7 @@ convert the cosine similarity into an angular distance
       zip(grads, tvars), global_step=global_step)
 ```
 需要在创建变量时，添加到指定的collection中，如下：
-```
+```python
     w1 = tf.get_variable(
         "weights1", [in_size, hidden_size],
         initializer=tf.truncated_normal_initializer(stddev=init_scale),
@@ -43,20 +43,20 @@ convert the cosine similarity into an angular distance
         collections=["adapters", tf.GraphKeys.GLOBAL_VARIABLES])
 ```
 也可以用`tvars = tf.trainable_variables()`得到所有的变量，然后遍历，根据名字找出目标变量
-```
+```python
   for var in tvars:
     if var.name in target_variable_names:
       # do something here
 ```
 ## 孪生网络
-```
+```python
 output1 = siamese_nn(address1, num_features)
 # Declare that we will use the same variables on the second string
 with tf.variable_scope(tf.get_variable_scope(), reuse=True):
     output2 = siamese_nn(address2, num_features)
 ```
 ## 统计模型的参数数量和flops
-```
+```python
 import os
 import tensorflow as tf
 from functools import reduce
@@ -91,7 +91,7 @@ with tf.Session() as sess:
 DataLossError (see above for traceback): corrupted record at 0
 ```
 排查原因是因为在写写tfrecord时用错了API，应该用`writer = tf.python_io.TFRecordWriter(output_file)`，而我用成了`writer = tf.gfile.GFile(output_file, 'w')`。tfrecord文件的每条记录都有一些crc校验信息，而用gfile写入时不会写入这些校验信息，导致读取失败。
-```
+```python
     writer = tf.python_io.TFRecordWriter(output_file)
     count = 0
     for record in result:
@@ -118,7 +118,7 @@ DataLossError (see above for traceback): corrupted record at 0
 ```
 
 参数优化时分两个学习率(比如在BERT后面接了一个BILSTM)，实现起来就是这样:
-```
+```python
 with tf.variable_scope('opt'):
     params_of_bert = []
     params_of_other = []
@@ -142,7 +142,7 @@ with tf.variable_scope('opt'):
 
 1. `Failed to get convolution algorithm. This is probably because cuDNN failed to initialize`
 在代码里加一个这句 `config.gpu_options.allow_growth=True` and `config.gpu_options.force_gpu_compatible=False`
-```
+```python
     session_config = tf.ConfigProto(
         allow_soft_placement=True,
         log_device_placement=FLAGS.log_device_placement,
