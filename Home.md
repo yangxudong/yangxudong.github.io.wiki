@@ -169,4 +169,39 @@ Unfortunately, when using tf.contrib.distribute.MirroredStrategy as a distribute
 
 [f1]: http://chart.apis.google.com/chart?cht=tx&chl=sim(u,v)=\left(1-arccos\left(\frac{u{\cdot}v}{{||u||}{||v||}}\right)/\pi\right)
 
+3. 当计算损失函数时使用了`tf.norm()`，可能会触发 NaN 异常
 
+Here's a very simple reproduction:
+```python
+import tensorflow as tf
+
+with tf.Graph().as_default():
+  y = tf.zeros(shape=[1], dtype=tf.float32)
+  dist = tf.norm(y,axis=0)
+  (grad,) = tf.gradients(dist, [y])
+  with tf.Session():
+    print(grad.eval())
+```
+Prints:[ nan]
+
+The issue is that tf.norm computes sum(x**2)**0.5. The gradient is x / sum(x**2) ** 0.5 (see e.g. https://math.stackexchange.com/a/84333), so when sum(x**2) is zero we're dividing by zero.
+
+There's not much to be done in terms of a special case: the gradient as x approaches all zeros depends on which direction it's approaching from. For example if x is a single-element vector, the limit as x approaches 0 could either be 1 or -1 depending on which side of zero it's approaching from.
+
+So in terms of solutions, you could just add a small epsilon:
+```python
+import tensorflow as tf
+
+def safe_norm(x, epsilon=1e-12, axis=None):
+  return tf.sqrt(tf.reduce_sum(x ** 2, axis=axis) + epsilon)
+
+with tf.Graph().as_default():
+  y = tf.constant([0.])
+  dist = safe_norm(y,axis=0)
+  (grad,) = tf.gradients(dist, [y])
+  with tf.Session():
+    print(grad.eval())
+```
+Prints:[ 0.]
+
+Note that this is not actually the Euclidean norm. It's a good approximation as long as the input is much larger than epsilon.
